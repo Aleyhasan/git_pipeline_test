@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - feature/branch2
-
   workflow_dispatch:
 
 permissions:
@@ -21,41 +20,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-
-      # Checkout code
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # Login to Azure using GitHub OIDC
       - name: Azure Login
         uses: azure/login@v2
         with:
-          client-id: "4ee52694-b609-489f-9905-bd98148ad670"
-          tenant-id: "AZURE_TENANT_ID 
-          "ff7b0485-25c7-4264-b00f-fd1c4c1f0f08"
-          subscription-id: "AZURE_SUBSCRIPTION_ID
-"784dcbe8-46d9-4a47-be0e-70450bcf37c4"
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # Install Terraform
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
-      # Terraform Init
       - name: Terraform Init
         working-directory: ./parrent_module
         run: terraform init
 
-      # Terraform Format
       - name: Terraform Format Check
         working-directory: ./parrent_module
         run: terraform fmt -check -recursive
 
-      # Terraform Validate
       - name: Terraform Validate
         working-directory: ./parrent_module
         run: terraform validate
 
-      # Terraform Plan
       - name: Terraform Plan
         working-directory: ./parrent_module
         run: terraform plan
