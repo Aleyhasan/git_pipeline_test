@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/branch2
 
   pull_request:
     branches:
@@ -16,7 +17,7 @@ permissions:
   contents: read
 
 env:
-  TF_WORKING_DIR: ./parent_module
+  TF_WORKING_DIR: ./parrent_module
 
 jobs:
   terraform-plan:
@@ -24,12 +25,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+
+      # Checkout repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # Install Terraform
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
+      # Azure Login
       - name: Azure Login
         uses: azure/login@v2
         with:
@@ -37,6 +42,7 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      # Terraform Init
       - name: Terraform Init
         working-directory: ${{ env.TF_WORKING_DIR }}
         env:
@@ -46,10 +52,17 @@ jobs:
           ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
         run: terraform init
 
+      # Terraform Format Check
+      - name: Terraform Format Check
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform fmt -check -recursive
+
+      # Terraform Validate
       - name: Terraform Validate
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform validate
 
+      # Terraform Plan
       - name: Terraform Plan
         working-directory: ${{ env.TF_WORKING_DIR }}
         env:
