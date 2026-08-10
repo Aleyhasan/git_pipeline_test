@@ -3,12 +3,7 @@ name: Terraform Azure Pipeline
 on:
   push:
     branches:
-      - main
       - feature/branch2
-
-  pull_request:
-    branches:
-      - main
 
   workflow_dispatch:
 
@@ -17,57 +12,50 @@ permissions:
   contents: read
 
 env:
-  TF_WORKING_DIR: ./parrent_module
+  TF_IN_AUTOMATION: true
+  ARM_USE_OIDC: true
 
 jobs:
-  terraform-plan:
+  terraform:
     name: Terraform Plan
     runs-on: ubuntu-latest
 
     steps:
 
-      # Checkout repository
+      # Checkout code
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      # Login to Azure using GitHub OIDC
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: "4ee52694-b609-489f-9905-bd98148ad670"
+          tenant-id: "AZURE_TENANT_ID 
+          "ff7b0485-25c7-4264-b00f-fd1c4c1f0f08"
+          subscription-id: "AZURE_SUBSCRIPTION_ID
+"784dcbe8-46d9-4a47-be0e-70450bcf37c4"
 
       # Install Terraform
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
-      # Azure Login
-      - name: Azure Login
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
       # Terraform Init
       - name: Terraform Init
-        working-directory: ${{ env.TF_WORKING_DIR }}
-        env:
-          ARM_USE_OIDC: true
-          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        working-directory: ./parrent_module
         run: terraform init
 
-      # Terraform Format Check
+      # Terraform Format
       - name: Terraform Format Check
-        working-directory: ${{ env.TF_WORKING_DIR }}
+        working-directory: ./parrent_module
         run: terraform fmt -check -recursive
 
       # Terraform Validate
       - name: Terraform Validate
-        working-directory: ${{ env.TF_WORKING_DIR }}
+        working-directory: ./parrent_module
         run: terraform validate
 
       # Terraform Plan
       - name: Terraform Plan
-        working-directory: ${{ env.TF_WORKING_DIR }}
-        env:
-          ARM_USE_OIDC: true
-          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        working-directory: ./parrent_module
         run: terraform plan
